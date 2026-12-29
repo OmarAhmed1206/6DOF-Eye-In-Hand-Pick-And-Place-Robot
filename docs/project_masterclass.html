@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6-DOF Eye-in-Hand Vision Robot — Complete Engineering Masterclass</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --surface: #131a2a;
+    --surface2: #1a2338;
+    --border: #26324d;
+    --text: #e6edf7;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --code-bg: #070a12;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.68;
+    display: flex;
+    min-height: 100vh;
+  }
+  /* Sidebar Navigation */
+  aside {
+    width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 18px;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    overflow-y: auto;
+  }
+  aside h1 {
+    font-size: 1.05rem;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+  }
+  aside .subtitle {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  nav a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    margin-bottom: 4px;
+    transition: all 0.15s ease;
+  }
+  nav a:hover, nav a.active {
+    background: var(--surface2);
+    color: var(--text);
+    border-left: 3px solid var(--accent);
+  }
+  /* Main Content */
+  main {
+    margin-left: 280px;
+    flex: 1;
+    padding: 40px 52px;
+    max-width: 1120px;
+  }
+  section {
+    margin-bottom: 56px;
+    scroll-margin-top: 24px;
+  }
+  h2 {
+    font-size: 1.7rem;
+    color: var(--text);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  h2 span.num {
+    color: var(--accent);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    margin-right: 8px;
+  }
+  h3 {
+    font-size: 1.18rem;
+    color: var(--accent2);
+    margin: 24px 0 10px;
+  }
+  p { margin-bottom: 14px; color: #d5dfee; }
+  ul, ol { margin: 0 0 16px 22px; color: #d5dfee; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--surface2);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 0.88em;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    margin: 14px 0 20px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: #e2e8f0;
+  }
+  .hero {
+    background: linear-gradient(135deg, #131c31 0%, #172542 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 40px;
+  }
+  .hero h1 { font-size: 2rem; margin-bottom: 10px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .badge {
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .card h4 {
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-size: 1rem;
+  }
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: rgba(56, 189, 248, 0.08);
+    padding: 14px 18px;
+    border-radius: 0 10px 10px 0;
+    margin: 16px 0;
+  }
+  .callout.warn {
+    border-left-color: var(--amber);
+    background: rgba(251, 191, 36, 0.08);
+  }
+  .callout.good {
+    border-left-color: var(--green);
+    background: rgba(52, 211, 153, 0.08);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 22px;
+    background: var(--surface);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  th, td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  th { background: var(--surface2); color: var(--accent); font-weight: 600; }
+  /* Interactive Tabs */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 12px; }
+  .tab-btn {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #07101d;
+    border-color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  /* Line-by-line table */
+  .code-line { font-family: ui-monospace, monospace; color: var(--green); font-size: 0.84rem; }
+  /* Diagram box */
+  .flow-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin: 16px 0;
+  }
+  .flow-node {
+    background: var(--surface2);
+    border: 1px solid var(--accent2);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .flow-arrow { color: var(--accent); font-weight: bold; }
+  @media (max-width: 900px) {
+    aside { display: none; }
+    main { margin-left: 0; padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<aside>
+  <h1>6-DOF Vision Robot</h1>
+  <div class="subtitle">Complete Engineering &amp; Code Masterclass</div>
+  <nav>
+    <a href="#overview">1. Big Picture &amp; Architecture</a>
+    <a href="#hardware">2. Hardware &amp; PWM Electronics</a>
+    <a href="#vision">3. Vision Pipeline (ArUco + YOLO + HSV)</a>
+    <a href="#kinematics">4. Kinematics &amp; 4-Point IDW</a>
+    <a href="#motion">5. Motion Control &amp; S-Curve Smoothing</a>
+    <a href="#code-walkthrough">6. Line-by-Line Code Walkthrough</a>
+    <a href="#lessons">7. Engineering Lessons Learned</a>
+    <a href="#rebuild">8. How to Build It From Scratch</a>
+    <a href="#future">9. Future: ROS 2 + Gazebo + MoveIt 2</a>
+  </nav>
+</aside>
+
+<main>
+  <div class="hero">
+    <h1>6-DOF Eye-in-Hand Autonomous Pick &amp; Place</h1>
+    <p>Everything we built, <strong>why</strong> we chose each algorithm, what every module and line of code does, and the exact engineering blueprint so you can build an even better version on your own.</p>
+    <div class="badge-row">
+      <span class="badge">Python + OpenCV + NumPy</span>
+      <span class="badge">YOLOv8 + HSV Color Classifier</span>
+      <span class="badge">4-Marker ArUco Homography</span>
+      <span class="badge">DH Kinematics + 4-Point IDW</span>
+      <span class="badge">ESP32 + PCA9685 (50 Hz PWM)</span>
+      <span class="badge">Cosine S-Curve Trajectory</span>
+    </div>
+  </div>
+
+  <!-- SECTION 1 -->
+  <section id="overview">
+    <h2><span class="num">01</span> Big Picture: What We Built &amp; Why</h2>
+    <p>This project is an <strong>eye-in-hand</strong> robotic pick-and-place system. "Eye-in-hand" means the USB camera is bolted directly onto the robot's wrist (<code>J5</code> assembly) instead of being mounted on a fixed tripod above the table.</p>
+
+    <div class="flow-box">
+      <div class="flow-node">1. Vision Home<br><small>[0, 20, 22, -100, 0]</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-node">2. Camera Undistort<br><small>camera_calibration.npz</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-node">3. 4 ArUco Markers<br><small>IDs 0,1,2,3 &rarr; Homography</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-node">4. YOLOv8 + HSV<br><small>Block (x,y) + Color</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-node">5. 4-Point IDW + Offsets<br><small>Joint Angles J1..J5</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-node">6. S-Curve Serial PWM<br><small>ESP32 &rarr; PCA9685</small></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h4>Why Eye-in-Hand?</h4>
+        <p>Mounting the camera on J5 means no external tripod is needed and the camera moves with the arm. The trade-off: the robot must return to a consistent <code>DEFAULT_VISION_HOME = (0, 20, 22, -100, 0)</code> pose before taking each measurement.</p>
+      </div>
+      <div class="card">
+        <h4>Why Separate Python &amp; ESP32?</h4>
+        <p>Python handles heavy math (OpenCV, PyTorch YOLOv8, NumPy linear algebra), while the ESP32 handles deterministic hardware timing (I2C to PCA9685). They talk over USB Serial at <code>115200 baud</code> using simple ASCII commands like <code>MOVE J1:1500 J2:1100 ...</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="hardware">
+    <h2><span class="num">02</span> Hardware, Wiring &amp; PWM Math</h2>
+    <p>The arm has <strong>5 kinematic joints (J1–J5)</strong> that position and orient the wrist, plus <strong>1 gripper joint (J6)</strong> that is separate from the kinematic chain.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Joint</th>
+          <th>PCA9685 Ch</th>
+          <th>Home PWM (µs)</th>
+          <th>Direction</th>
+          <th>Min / Max Angle (°)</th>
+          <th>Physical Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>J1</code></td><td>0</td><td>1500</td><td>+1</td><td>-86.1° to +86.1°</td><td>Base waist rotation (Left/Right)</td></tr>
+        <tr><td><code>J2</code></td><td>3</td><td>1100</td><td>-1</td><td>-50.0° to +51.7°</td><td>Shoulder pitch (heaviest gravity load)</td></tr>
+        <tr><td><code>J3</code></td><td>6</td><td>950</td><td>+1</td><td>-34.5° to +133.5°</td><td>Elbow pitch</td></tr>
+        <tr><td><code>J4</code></td><td>13</td><td>900</td><td>-1</td><td>-118.0° to +34.5°</td><td>Wrist pitch (points camera/gripper down)</td></tr>
+        <tr><td><code>J5</code></td><td>14</td><td>550</td><td>+1</td><td>-4.3° to +168.0°</td><td>Wrist roll (carries camera)</td></tr>
+        <tr><td><code>J6</code></td><td>15</td><td>1200 (open) / 1600 (closed)</td><td>—</td><td>—</td><td>Parallel gripper</td></tr>
+      </tbody>
+    </table>
+
+    <h3>How Angles Become Servo Signals (<code>servo_mapping.py</code>)</h3>
+    <p>Hobby servos listen to a <strong>50 Hz PWM signal</strong> (one pulse every 20,000 µs). Pulse width between 500 µs and 2500 µs controls the angle. Our calibration measured <code>11.61 µs/degree</code> (<code>1045 µs / 90°</code>):</p>
+    <pre>PWM = home_pwm_us + (angle_deg * direction * 11.61)
+PWM = clamp(PWM, min_pwm_us, max_pwm_us)</pre>
+    <div class="callout">
+      <strong>Why <code>direction</code> is +1 or -1:</strong> Depending on how a servo is physically bolted into the bracket, increasing PWM might rotate clockwise instead of counter-clockwise relative to our mathematical Denavit-Hartenberg (DH) axis. Flipping <code>direction</code> in <code>servo_config.py</code> fixes it in one place without touching kinematics math!
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="vision">
+    <h2><span class="num">03</span> Vision Pipeline: Why Every Step Exists</h2>
+
+    <h3>Step A: Camera Calibration &amp; Undistortion</h3>
+    <p>Every wide-angle webcam bends straight lines near the edges (radial &amp; tangential lens distortion). Before measuring any distances, <code>read_fresh_frame()</code> flushes 5 stale buffered frames (<code>capture.grab()</code>) so we never act on an old frame, then calls <code>calibration.undistort(frame)</code> using <code>camera_calibration.npz</code>.</p>
+
+    <h3>Step B: 4-Marker ArUco Workspace &amp; Homography (<code>aruco_workspace.py</code>, <code>perspective_transform.py</code>)</h3>
+    <p>Instead of assuming the table never moves, we place four <strong>50 mm × 50 mm ArUco markers</strong> (<code>DICT_4X4_50</code>, IDs <code>0, 1, 2, 3</code>) at the corners of the picking zone:</p>
+    <ul>
+      <li><code>detect_four_markers()</code> finds all 4 markers and runs <code>cv2.solvePnP(..., flags=cv2.SOLVEPNP_IPPE_SQUARE)</code> to get each marker's 3D position in millimeters (<code>tvec_mm</code>).</li>
+      <li><code>_destination_mm_from_markers()</code> builds an orthonormal table plane from markers 0&rarr;1 (X-axis) and 0&rarr;3 (Y-axis) and computes the real-world width &amp; height in mm.</li>
+      <li><code>cv2.findHomography(source_px, destination_mm)</code> produces the 3×3 matrix <code>H_pixel_to_mm</code> that maps <em>any</em> pixel <code>(u, v)</code> directly to table coordinates <code>(X_mm, Y_mm)</code>!</li>
+      <li><code>warp_workspace()</code> warps the skewed camera view into a flat, top-down rectified image (2 pixels per mm) for cleaner object detection.</li>
+    </ul>
+
+    <h3>Step C: Why YOLOv8 (1 Class) + HSV Color Classifier (<code>block_detector.py</code>)</h3>
+    <p>Initially, training YOLO on separate classes (red, green, blue, black) struggled when lighting changed or when dark objects looked similar. Our solution:</p>
+    <ol>
+      <li><strong>YOLOv8 as a Pure Shape Detector:</strong> <code>best.pt</code> detects <em>any</em> block regardless of color.</li>
+      <li><strong>Marker Exclusion Mask:</strong> <code>marker_exclusion_mask()</code> paints over the 4 black-and-white ArUco cards (dilated by 21×21 px) so the detector never mistakes a black ArUco marker for a black block.</li>
+      <li><strong>HSV Color Classification:</strong> <code>classify_color()</code> converts the bounding box ROI to HSV (Hue-Saturation-Value, which separates color from brightness) and checks which color profile (red, green, blue, black) covers at least <code>10%</code> (<code>COLOR_PIXEL_RATIO = 0.10</code>) of the box. If none does (e.g. a hand or background false positive), it returns <code>None</code> and is ignored.</li>
+    </ol>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="kinematics">
+    <h2><span class="num">04</span> Kinematics &amp; Why 4-Point IDW Beat Pure IK</h2>
+
+    <h3>Forward Kinematics (<code>forward_kinematics.py</code>)</h3>
+    <p>We model the arm using 5 Denavit-Hartenberg (DH) links extracted from CAD:</p>
+    <pre>J1: a=20.499 mm, alpha=+90 deg, d=0
+J2: a=104.000 mm, alpha=0 deg, d=0
+J3: a=117.999 mm, alpha=0 deg, d=0
+J4: a=0.300 mm, alpha=+90 deg, d=63.714 mm
+J5: a=14.750 mm, alpha=+90 deg, d=0</pre>
+    <p>Multiplying the 5 homogeneous 4×4 matrices $T_0^5 = T_1 T_2 T_3 T_4 T_5$ tells us the exact theoretical <code>[X, Y, Z]</code> of the wrist flange and every intermediate joint.</p>
+
+    <h3>The Real-World Problem &amp; Our Solution: 4-Point IDW Interpolation</h3>
+    <p>On a real 3D-printed/aluminum hobby-servo arm, gravity sag on J2, servo deadband, and slight bracket flex cause pure mathematical IK to miss by 10–20 mm. Instead of fighting physics, we physically taught the arm <strong>4 exact corner poses</strong> (Red, Green, Blue, Black) and used <strong>Inverse-Distance Weighting (IDW)</strong>:</p>
+    <pre>dist_i = || target_xy - anchor_xy_i ||
+weight_i = 1 / max(dist_i^2, 1e-6)
+normalized_weight_i = weight_i / sum(weights)
+interpolated_joints = sum(normalized_weight_i * anchor_joints_i)</pre>
+
+    <div class="callout good">
+      <strong>Why we still keep FK + Jacobian math:</strong>
+      <ol>
+        <li><strong>Safety:</strong> Every interpolated pose is checked against <code>check_joint_limits()</code> before moving.</li>
+        <li><strong>Right-Side Z Correction (<code>apply_right_side_z_correction</code>):</strong> Near ID1/ID2 ($X &gt; 105\text{ mm}$), the arm pitched ~15 mm too high. Using a numerical 3×5 Jacobian $J = \partial \text{FK}/\partial q$ weighted heavily on J2/J3 (<code>W = diag([1000, 1, 1, 20, 1000])</code>), we smoothly lower Cartesian Z by up to 15 mm on the right side without touching the left/center workspace!</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="motion">
+    <h2><span class="num">05</span> Motion Control, Pick Sequence &amp; S-Curve Smoothing</h2>
+
+    <h3>Cosine S-Curve Interpolation (<code>serial_comms.py</code>)</h3>
+    <p>Sending a raw target angle makes servos slam at maximum acceleration and vibrate. Inside <code>move_smooth()</code>, we sample <code>steps = 50</code> points spaced by <code>step_delay_ms = 30</code> ms (1.5 seconds per move) using a cosine S-curve:</p>
+    <pre>t = i / steps                          # 0.0 to 1.0
+s = 0.5 * (1.0 - math.cos(math.pi * t)) # 0 velocity at start &amp; end
+pwm = round(start_pwm + s * (end_pwm - start_pwm))</pre>
+    <p>We also skip duplicate PWM packets (<code>if interpolated == last_sent</code>) so slow-moving segments don't spam the ESP32 and cause servo jitter.</p>
+
+    <h3>The 5-Stage Pick &amp; Color-Sorted Drop Sequence</h3>
+    <ol>
+      <li><strong>Approach:</strong> Open gripper, move to <code>grasp_joints</code> + <code>J3:+12°, J4:+12°</code> (~30 mm directly above the block so we never sweep it sideways).</li>
+      <li><strong>Descend:</strong> Move vertically down to <code>grasp_joints</code> (with <code>DEFAULT_OFFSET_J1 = -2°</code>, <code>DEFAULT_OFFSET_J3 = -2°</code>, <code>DEFAULT_OFFSET_J4 = -15°</code>, <code>PICKUP_J4_TRIM = +6°</code>, and right-side Z correction).</li>
+      <li><strong>Grasp:</strong> Close gripper (<code>J6 &rarr; 1600 µs</code>) and hold for 1 second.</li>
+      <li><strong>Coordinated Lift (J2+J3+J4 together):</strong> Add <code>J2:+15°, J3:+30°, J4:+30°</code> in a single coordinated move, then wait <strong>3.0 seconds</strong> for mechanical stabilization.</li>
+      <li><strong>Return &amp; Color Drop:</strong> All joints return together to <code>vision_home</code>, then move to the color's home in <code>COLOR_DROP_POSES</code> (red, green, blue, or black), open gripper, return to <code>vision_home</code>, and wait <strong>3.0 seconds</strong> before capturing the next frame.</li>
+    </ol>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="code-walkthrough">
+    <h2><span class="num">06</span> Interactive Line-by-Line Code Walkthrough</h2>
+    <p>Select a module below to inspect what every key block of code does:</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('tab-pick', this)">joint_pick_interpolated.py</button>
+      <button class="tab-btn" onclick="showTab('tab-vision', this)">block_detector.py &amp; main.py</button>
+      <button class="tab-btn" onclick="showTab('tab-ctrl', this)">robot_controller.py &amp; serial_comms.py</button>
+      <button class="tab-btn" onclick="showTab('tab-safety', this)">safety_checks.py</button>
+    </div>
+
+    <div id="tab-pick" class="tab-panel active">
+      <table>
+        <thead><tr><th>Lines</th><th>Code / Symbol</th><th>What It Does &amp; Why</th></tr></thead>
+        <tbody>
+          <tr><td class="code-line">40-66</td><td><code>DEFAULT_OFFSET_*</code>, <code>STAGE4_*_LIFT</code></td><td>Tunable mechanical offsets and clearance lifts. Isolating them at the top lets you tune alignment without touching math.</td></tr>
+          <tr><td class="code-line">52-57</td><td><code>COLOR_DROP_POSES</code></td><td>Dictionary mapping <code>"red"</code>, <code>"green"</code>, <code>"blue"</code>, <code>"black"</code> to 5-joint drop coordinates.</td></tr>
+          <tr><td class="code-line">77-120</td><td><code>apply_right_side_z_correction()</code></td><td>Linearly ramps a -15 mm Z offset from X=105 to X=165 mm and solves 15 damped Jacobian steps keeping J1/J5 fixed.</td></tr>
+          <tr><td class="code-line">153-215</td><td><code>FourPointJointInterpolator</code></td><td>Computes Euclidean distance to the 4 physical anchors; if &lt;1 mm snaps to exact anchor, else blends by $1/d^2$.</td></tr>
+          <tr><td class="code-line">367-380</td><td><code>find_target()</code></td><td>Grabs fresh undistorted frames, detects all 4 ArUco markers, warps workspace, runs YOLO+HSV, picks highest-Y block.</td></tr>
+          <tr><td class="code-line">385-415</td><td>Pose planning</td><td>Applies workspace X offset, IDW interpolation, J1/J3/J4 offsets, J4 trim, right-side Z fix, then builds approach &amp; lift poses.</td></tr>
+          <tr><td class="code-line">440-446</td><td><code>check_joint_limits()</code></td><td>Hard safety gate: raises <code>RuntimeError</code> before any serial command if any joint exceeds calibrated limits.</td></tr>
+          <tr><td class="code-line">448-516</td><td>5-Stage Execution</td><td>Runs Approach &rarr; Descend &rarr; Grasp &rarr; Lift (+3s wait) &rarr; Return &rarr; Drop &rarr; Return (+3s wait) at uniform speed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="tab-vision" class="tab-panel">
+      <table>
+        <thead><tr><th>File &amp; Symbol</th><th>What It Does &amp; Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>open_camera()</code></td><td>Opens DirectShow (<code>CAP_DSHOW</code>) on Windows with <code>BUFFERSIZE=1</code> to eliminate USB camera lag.</td></tr>
+          <tr><td><code>read_fresh_frame()</code></td><td>Calls <code>capture.grab()</code> 5 times to flush stale frames, reads 1 frame, then undistorts it with OpenCV intrinsics.</td></tr>
+          <tr><td><code>marker_exclusion_mask()</code></td><td>Projects the 4 ArUco marker corners into the warped image and fills + dilates them so black markers aren't seen as black blocks.</td></tr>
+          <tr><td><code>detect_blocks_in_rectified()</code></td><td>Runs YOLOv8 on the rectified image, classifies each box's color in HSV, and filters out boxes inside the marker mask.</td></tr>
+          <tr><td><code>rectified_pixel_to_source()</code></td><td>Applies <code>inv(warp_matrix)</code> to map the detected center back to original undistorted camera coordinates before applying <code>H_pixel_to_mm</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="tab-ctrl" class="tab-panel">
+      <table>
+        <thead><tr><th>File &amp; Symbol</th><th>What It Does &amp; Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>SerialController.connect()</code></td><td>Opens COM port at 115200 baud, waits 2s for ESP32 auto-reset, flushes boot text, and verifies <code>PING &rarr; PONG</code>.</td></tr>
+          <tr><td><code>SerialController.move_smooth()</code></td><td>Interpolates start&rarr;end PWM with $0.5(1-\cos(\pi t))$, skips identical consecutive packets, and sends <code>MOVE J1:...</code> lines.</td></tr>
+          <tr><td><code>RobotController.move_to_angles()</code></td><td>Validates 5-element shape &amp; joint limits, converts angles to PWM via <code>angles_to_pwm_all()</code>, updates <code>self.current_angles</code>.</td></tr>
+          <tr><td><code>Gripper.open() / close()</code></td><td>Sends <code>GRIP OPEN</code> / <code>GRIP CLOSE</code> over serial to control channel 15 independently of J1–J5.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="tab-safety" class="tab-panel">
+      <table>
+        <thead><tr><th>Function</th><th>Safety Guarantee</th></tr></thead>
+        <tbody>
+          <tr><td><code>check_joint_limits()</code></td><td>Prevents servos from driving into mechanical hard stops or stripping gears.</td></tr>
+          <tr><td><code>check_workspace_box()</code></td><td>Blocks targets behind the robot base (<code>X &lt; 35 mm</code>), outside Y reach, or below table level.</td></tr>
+          <tr><td><code>check_self_collision()</code></td><td>Uses FK link positions to verify no two non-adjacent links come closer than <code>12 mm</code>, and blocks J2-down + J4-curled folding.</td></tr>
+          <tr><td><code>check_ik_solution()</code></td><td>Verifies IK error is under <code>2.0 mm</code> by running FK back on the IK answer.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="lessons">
+    <h2><span class="num">07</span> What You Should Learn From This Project</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h4>1. Coordinate Frames Are Everything</h4>
+        <p>Every bug in robotics boils down to a frame mismatch: pixel `(u,v)` vs rectified pixel vs table `(X,Y)` mm vs robot base `(X,Y,Z)` vs DH joint angles vs servo PWM. Keep each transform in its own tested function.</p>
+      </div>
+      <div class="card">
+        <h4>2. Hybrid Physics + Calibration Wins</h4>
+        <p>Pure theory (analytical IK) assumes rigid metal links and zero backlash. Combining DH/Jacobian math with 4-point physical IDW interpolation gave us sub-centimeter repeatability on hobby hardware.</p>
+      </div>
+      <div class="card">
+        <h4>3. Decouple Shape From Color</h4>
+        <p>Using YOLO for <em>objectness</em> (where is a block?) and HSV thresholds for <em>color</em> (which bin does it belong to?) made the vision system fast to train and easy to debug.</p>
+      </div>
+      <div class="card">
+        <h4>4. Respect Mechanical Dynamics</h4>
+        <p>Consistent speed (<code>50 steps / 30 ms</code>), S-curve easing, vertical approach/descent, coordinated J2+J3+J4 lift, and 3s post-move stabilization fixed physical problems that no amount of vision tuning could solve.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="rebuild">
+    <h2><span class="num">08</span> Blueprint: How to Build This From Scratch Yourself</h2>
+    <ol>
+      <li><strong>Step 1 — Hardware &amp; Firmware:</strong> Wire PCA9685 to ESP32 I2C (SDA=21, SCL=22), power servos from an external 5V–6V high-current supply (never ESP32 USB!), and write a simple serial parser for <code>PING</code>, <code>HOME</code>, <code>GRIP OPEN/CLOSE</code>, and <code>MOVE J1:pwm ...</code>.</li>
+      <li><strong>Step 2 — Servo Calibration:</strong> Command each joint one by one to find its 0° <code>home_pwm_us</code>, safe min/max PWM, <code>direction</code> (+1/-1), and <code>us_per_degree</code>.</li>
+      <li><strong>Step 3 — Camera Calibration:</strong> Print a checkerboard, capture 20+ angles, and compute <code>camera_matrix</code> + <code>dist_coeffs</code> (saved to <code>camera_calibration.npz</code>).</li>
+      <li><strong>Step 4 — ArUco Homography:</strong> Print 4 <code>DICT_4X4_50</code> markers (50 mm), tape them at the corners, and verify pixel&rarr;mm mapping with a ruler.</li>
+      <li><strong>Step 5 — Block Detector:</strong> Collect ~200 photos of blocks, label 1 class (<code>block</code>), train YOLOv8n, and add HSV masks for each color.</li>
+      <li><strong>Step 6 — Teach 4 Anchor Poses + Safety Gates:</strong> Jog the arm to 4 blocks at the workspace corners, record their joint angles and workspace `(X,Y)`, wire up <code>FourPointJointInterpolator</code> + <code>safety_checks.py</code>, and test with <code>--validate</code> and dry-run before enabling <code>--execute</code>!</li>
+    </ol>
+  </section>
+
+  <!-- SECTION 9 -->
+  <section id="future">
+    <h2><span class="num">09</span> Future Roadmap: Python &rarr; ROS 2 + Gazebo + MoveIt 2</h2>
+    <p>Our Python system works great as a single-script prototype, but migrating to <strong>ROS 2</strong> unlocks industry-standard tools:</p>
+    <ul>
+      <li><strong>ROS 2 Nodes &amp; <code>tf2</code>:</strong> Split camera, ArUco, YOLO, and hardware control into independent nodes communicating over typed topics/actions, with <code>tf2</code> automatically tracking every link and camera transform in 3D.</li>
+      <li><strong>Gazebo Simulation:</strong> Convert CAD to URDF/Xacro and test every pick, collision boundary, and simulated camera frame in Gazebo physics before risking real servos.</li>
+      <li><strong>MoveIt 2 Fluid Trajectories:</strong> Replace our 50-step cosine loop with MoveIt 2 + Time-Optimal Trajectory Generation (TOTG) and <code>ros2_control</code> for smooth, jerk-limited, obstacle-aware 100 Hz trajectories.</li>
+      <li><strong>Camera Upgrades:</strong> Upgrade to an RGB-D depth camera (RealSense D435i / OAK-D), add oriented bounding boxes (OBB) so J5 rotates to match block angle, and add closed-loop post-lift grasp verification.</li>
+    </ul>
+    <p>See <code>FUTURE_ROS2_PLAN.md</code> in the repository root for the full week-by-week migration plan.</p>
+  </section>
+</main>
+
+<script>
+  function showTab(panelId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(panelId).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
