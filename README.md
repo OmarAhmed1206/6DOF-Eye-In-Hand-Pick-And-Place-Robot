@@ -2,8 +2,6 @@
 
 An autonomous **6-DOF robotic arm** with an **eye-in-hand USB camera** that detects colored blocks (**Red, Green, Blue, Black**) inside a dynamically calibrated **4-marker ArUco workspace**, plans collision-safe joint angles using **4-Point Inverse-Distance Weighted (IDW) interpolation + DH kinematics**, and executes **S-curve smoothed motion** over an **ESP32 + PCA9685** servo controller.
 
-> **Interactive Engineering Masterclass:** Open [`docs/project_masterclass.html`](docs/project_masterclass.html) in any browser for a complete, line-by-line interactive guide covering every algorithm, coordinate transform, and hardware lesson learned.
-
 ---
 
 ## System Architecture
